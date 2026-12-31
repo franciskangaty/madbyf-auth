@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway: { enabled: false }       # the flyway container migrates
+  docker:
+    compose:
+      enabled: ${DOCKER_COMPOSE_ENABLED}
+      lifecycle-management: ${DOCKER_COMPOSE_LIFECYCLE_MANAGEMENT:none}
+server:
+  port: ${SERVER_PORT}
+  servlet:
+    session:
+      timeout: ${SERVER_SESSION_TIMEOUT}
+      cookie: { secure: "${SERVER_SESSION_COOKIE_SECURE}" }
+logging:
+  level:
+    root: INFO
+    "[com.madbyf]": INFO
+    "[org.springframework.security]": INFO
+    "[org.axonframework]": INFO
+---
+spring:
+  config.activate.on-profile: authserver
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties.mail.smtp:
+      auth: true
+      starttls: { enable: true }
+  security.oauth2.client.registration:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID}
+      client-secret: ${GOOGLE_CLIENT_SECRET}
+    github:
+      client-id: ${GITHUB_CLIENT_ID}
+      client-secret: ${GITHUB_CLIENT_SECRET}
+    facebook:
+      client-id: ${FACEBOOK_CLIENT_ID}
+      client-secret: ${FACEBOOK_CLIENT_SECRET}
