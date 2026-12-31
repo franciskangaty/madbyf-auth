@@ -1,0 +1,82 @@
+name: madbyf-auth
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: auth
+      POSTGRES_USER: ${DB_USERNAME:-auth}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-auth}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-dev-port:
+    profiles: [dev]
+    image: alpine/socat:1.8.0.0
+    command: TCP-LISTEN:5432,fork,reuseaddr TCP:postgres:5432
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mailpit:
+    profiles: [dev]
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"
+
+  flyway:
+    profiles: [prod]
+    image: flyway/flyway:11
+    environment:
+      FLYWAY_DB_URL: jdbc:postgresql://postgres:5432/auth
+      FLYWAY_DB_USER: ${DB_USERNAME:-auth}
+      FLYWAY_DB_PASSWORD: ${DB_PASSWORD:-auth}
+      FLYWAY_DB_SCHEMAS: views
+    volumes:
+      - ./src/main/resources/db/migration:/flyway/sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        exec /flyway/flyway \
+          -url="$$FLYWAY_DB_URL" \
+          -user="$$FLYWAY_DB_USER" \
+          -password="$$FLYWAY_DB_PASSWORD" \
+          -schemas="$$FLYWAY_DB_SCHEMAS" \
+          -connectRetries=10 \
+          migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  auth:
+    profiles: [prod]
+    image: auth:${AUTH_IMAGE_TAG:-latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: authserver,prod
+      MADBYF_STAGE: prod
+      MADBYF_ENVIRONMENT: ${MADBYF_ENVIRONMENT:-local}
+      DB_URL: jdbc:postgresql://postgres:5432/auth
+      VAULT_URI: http://vault-proxy:8100
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      DOCKER_COMPOSE_ENABLED: "false"
+    ports:
+      - "${AUTH_HTTP_PORT:-8080}:8080"
+    networks: [default, madbyf]
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:
+
+networks:
+  madbyf:
+    name: madbyf
+    external: true

@@ -1,0 +1,42 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/${spring.application.name}}
+    username: ${DB_USERNAME:${spring.application.name}}
+    password: ${DB_PASSWORD:${spring.application.name}}
+  docker:
+    compose:
+      enabled: ${DOCKER_COMPOSE_ENABLED:true}
+      lifecycle-management: start-and-stop
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: ${SERVER_SESSION_TIMEOUT:30m}
+      cookie: { secure: "${SERVER_SESSION_COOKIE_SECURE:false}" }
+logging:
+  level:
+    root: INFO
+    "[com.madbyf]": DEBUG
+    "[org.springframework.security]": DEBUG
+    "[org.axonframework]": DEBUG
+---
+spring:
+  config.activate.on-profile: authserver
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:auth}
+    password: ${MAIL_PASSWORD:auth}
+    properties.mail.smtp:
+      auth: ${MAIL_SMTP_AUTH:false}
+      starttls: { enable: "${MAIL_SMTP_STARTTLS_ENABLE:false}" }
+  security.oauth2.client.registration:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:google-client-id}
+      client-secret: ${GOOGLE_CLIENT_SECRET:google-client-secret}
+    github:
+      client-id: ${GITHUB_CLIENT_ID:github-client-id}
+      client-secret: ${GITHUB_CLIENT_SECRET:github-client-secret}
+    facebook:
+      client-id: ${FACEBOOK_CLIENT_ID:facebook-client-id}
+      client-secret: ${FACEBOOK_CLIENT_SECRET:facebook-client-secret}
