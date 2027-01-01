@@ -30,4 +30,5 @@ These jobs split the broad 0004 and 0103 scopes so each module/saga concern is i
 - [ ] 0116 axon: replay control (todo) — replay endpoints/groups and `@AllowReplay` / `@DisallowReplay` on every projection.
 - [ ] 0117 saga: command sender and actor metadata (todo) — `SagaCommandSender`, deterministic saga request ids, bounded transient retries and `SAGA` actor/initiator metadata.
 - [x] 0118 axon framework and audit history (implemented) — consolidated owner-directed Axon rollout (modules, metadata, audit history, replay, caching, error logging); protected YAML/migration proposals await owner application.
+- [ ] 0119 centralized PBAC and Spring Method Security (planned) — provider policy module/evaluator/gRPC decision service in auth plus thin PEP adapter in resource services; plan at `agent/jobs/plans/0119-pbac-method-security.md`; awaits owner approval.
 - [x] 0120 user and common modules (implemented) — shared aggregates in `common`, account/profile/registration in `user`; migration proposal awaits owner application.
