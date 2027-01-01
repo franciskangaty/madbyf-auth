@@ -6,3 +6,11 @@ spring:
     mode: HTML5
     prefix: classpath:/templates/
     suffix: .html
+madbyf:
+  security:
+    webauthn:
+      rp-id: ${WEBAUTHN_RP_ID:localhost}
+      rp-name: ${WEBAUTHN_RP_NAME:Madbyf Auth}
+      allowed-origins:
+        - ${WEBAUTHN_ALLOWED_ORIGIN:http://localhost:8080}
+      disable-default-registration-page: ${WEBAUTHN_DISABLE_DEFAULT_REGISTRATION_PAGE:false}
